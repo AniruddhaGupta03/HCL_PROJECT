@@ -47,19 +47,19 @@ erDiagram
 ```
 
 ## Data Source
-`generate_data.py` creates a reproducible dataset (synthetic, seed 2026): 20 products, 8,000 order lines, 929 return rows, dated from January 2026 onwards. It deliberately includes orphan returns, partial returns and repeated returns. To use a real dataset, replace the three CSV files in `data/` keeping the same column names.
+`python/generate_data.py` creates a reproducible dataset (synthetic, seed 2026): 20 products, 8,000 order lines, 929 return rows, dated from January 2026 onwards. It deliberately includes orphan returns, partial returns and repeated returns. To use a real dataset, replace the three CSV files in `data/` keeping the same column names.
 
 ## Project Files
 | File | Purpose |
 |---|---|
-| `generate_data.py` | Creates the three CSV files in `data/` |
-| `clean_merge.py` | Cleans, merges and calculates KPIs, writes `output/` |
-| `oracle_setup.sql` | Creates the Oracle tables |
-| `oracle_queries.sql` | Creates KPI views and runs checks |
-| `PowerBI_Guide.md` | Dashboard build steps |
+| `python/generate_data.py` | Creates the three CSV files in `data/` |
+| `python/clean_merge.py` | Cleans, merges and calculates KPIs, writes `output/` |
+| `sql/oracle_setup.sql` | Creates the Oracle tables |
+| `sql/oracle_queries.sql` | Creates KPI views and runs checks |
+| `docs/PowerBI_Guide.md` | Dashboard build steps |
 | `requirements.txt` | Python dependencies |
-| `Returns_Dashboard.pbix` | Power BI dashboard |
-| `HCL_Project_Dashboard.pdf` | PDF export of the dashboard |
+| `dashboard/Returns_Dashboard.pbix` | Power BI dashboard |
+| `dashboard/HCL_Project_Dashboard.pdf` | PDF export of the dashboard |
 
 ## Exception Handling
 | Exception | How it is handled |
@@ -69,7 +69,7 @@ erDiagram
 | Repeated return | Rows for one order line are added up, never above the ordered quantity |
 
 ## Power BI Dashboard
-Open `Returns_Dashboard.pbix`, or view the export in `HCL_Project_Dashboard.pdf`.
+Open `dashboard/Returns_Dashboard.pbix`, or view the export in `dashboard/HCL_Project_Dashboard.pdf`.
 
 | Page | Contents |
 |---|---|
@@ -94,10 +94,10 @@ git clone https://github.com/AniruddhaGupta03/HCL_PROJECT.git
 cd HCL_PROJECT
 ```
 1. `pip install -r requirements.txt`
-2. `python generate_data.py`
-3. `python clean_merge.py` (writes everything in `output/`)
-4. In Oracle SQL Developer run, in order: `oracle_setup.sql`, `output/insert_data.sql`, `oracle_queries.sql`
-5. Open `Returns_Dashboard.pbix` in Power BI. To refresh, point the data source to your local `output/` folder
+2. `python python/generate_data.py`
+3. `python python/clean_merge.py` (writes everything in `output/`)
+4. In Oracle SQL Developer run, in order: `sql/oracle_setup.sql`, `output/insert_data.sql`, `sql/oracle_queries.sql`
+5. Open `dashboard/Returns_Dashboard.pbix` in Power BI. To refresh, point the data source to your local `output/` folder
 
 ## Cleaning Rules
 - Duplicate rows and nulls removed
@@ -167,11 +167,11 @@ The data is synthetic, so these insights demonstrate the analysis and do not des
 |---|---|---|
 | Problem statement and KPI definitions | this README | Done |
 | ER diagram | this README | Done |
-| Python cleaning script | `generate_data.py`, `clean_merge.py` | Done |
-| Oracle SQL scripts (DDL, load, queries, views) | `oracle_setup.sql`, `output/insert_data.sql`, `oracle_queries.sql` | Done |
-| Power BI dashboard with slicers and drill-down | `Returns_Dashboard.pbix`, `HCL_Project_Dashboard.pdf` | Done |
+| Python cleaning script | `python/generate_data.py`, `python/clean_merge.py` | Done |
+| Oracle SQL scripts (DDL, load, queries, views) | `sql/oracle_setup.sql`, `output/insert_data.sql`, `sql/oracle_queries.sql` | Done |
+| Power BI dashboard with slicers and drill-down | `dashboard/Returns_Dashboard.pbix`, `dashboard/HCL_Project_Dashboard.pdf` | Done |
 | Data-quality report | `output/data_quality_report.txt` | Done |
 | Insights summary | this README | Done |
 | README | `README.md` | Done |
 | GitHub repository | https://github.com/AniruddhaGupta03/HCL_PROJECT | Done |
-| Demo video | `Demo_Video.mp4` | Done |
+| Demo video | `video/Demo_Video.mp4` | Done |
