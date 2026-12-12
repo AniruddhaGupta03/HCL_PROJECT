@@ -58,6 +58,8 @@ erDiagram
 | `oracle_queries.sql` | Creates KPI views and runs checks |
 | `PowerBI_Guide.md` | Dashboard build steps |
 | `requirements.txt` | Python dependencies |
+| `Returns_Dashboard.pbix` | Power BI dashboard |
+| `HCL_Project_Dashboard.pdf` | PDF export of the dashboard |
 
 ## Exception Handling
 | Exception | How it is handled |
@@ -65,6 +67,15 @@ erDiagram
 | Return without matching order | Saved to `orphan_returns.csv` and the `orphan_returns` table, excluded from rates |
 | Partial return | Only the returned quantity is counted |
 | Repeated return | Rows for one order line are added up, never above the ordered quantity |
+
+## Power BI Dashboard
+Open `Returns_Dashboard.pbix`, or view the export in `HCL_Project_Dashboard.pdf`.
+
+| Page | Contents |
+|---|---|
+| Product Returns and Refund Analysis | Cards for units sold, units returned, return rate, refund value and orphan returns; return rate by category; top 5 return reasons; units returned by month; category and reason slicers |
+| Product Details: Return Rates and Reasons | Category slicer; matrix that drills down from category to product; return reasons by category |
+| Data Quality: Orphan Returns | Orphan return count, orphan return records and cleaning summary |
 
 ## SQL Views
 | View | Shows |
@@ -86,7 +97,7 @@ cd HCL_PROJECT
 2. `python generate_data.py`
 3. `python clean_merge.py` (writes everything in `output/`)
 4. In Oracle SQL Developer run, in order: `oracle_setup.sql`, `output/insert_data.sql`, `oracle_queries.sql`
-5. Build the dashboard using `PowerBI_Guide.md`
+5. Open `Returns_Dashboard.pbix` in Power BI. To refresh, point the data source to your local `output/` folder
 
 ## Cleaning Rules
 - Duplicate rows and nulls removed
@@ -148,8 +159,8 @@ The data is synthetic, so these insights demonstrate the analysis and do not des
 | Criteria | Where to check |
 |---|---|
 | Return rate per product and category correct | `return_rate_by_product.csv`, `return_rate_by_category.csv`, Oracle views |
-| Top 5 return reasons shown | `top_5_reasons.csv`, `v_return_reasons` |
-| Orphan return rows reported | `orphan_returns.csv`, `v_orphan_returns` (40 rows) |
+| Top 5 return reasons shown | Dashboard page 1, `top_5_reasons.csv`, `v_return_reasons` |
+| Orphan return rows reported | Dashboard page 3, `orphan_returns.csv`, `v_orphan_returns` (40 rows) |
 
 ## Deliverables
 | Deliverable | File | Status |
@@ -158,7 +169,7 @@ The data is synthetic, so these insights demonstrate the analysis and do not des
 | ER diagram | this README | Done |
 | Python cleaning script | `generate_data.py`, `clean_merge.py` | Done |
 | Oracle SQL scripts (DDL, load, queries, views) | `oracle_setup.sql`, `output/insert_data.sql`, `oracle_queries.sql` | Done |
-| Power BI dashboard with slicers and drill-down | `Returns_Dashboard.pbix` (steps in `PowerBI_Guide.md`) | Pending |
+| Power BI dashboard with slicers and drill-down | `Returns_Dashboard.pbix`, `HCL_Project_Dashboard.pdf` | Done |
 | Data-quality report | `output/data_quality_report.txt` | Done |
 | Insights summary | this README | Done |
 | README | `README.md` | Done |
