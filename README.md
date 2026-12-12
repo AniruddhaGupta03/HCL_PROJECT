@@ -173,5 +173,5 @@ The data is synthetic, so these insights demonstrate the analysis and do not des
 | Data-quality report | `output/data_quality_report.txt` | Done |
 | Insights summary | this README | Done |
 | README | `README.md` | Done |
-| GitHub repository | https://github.com/AniruddhaGupta03/HCL_PROJECT | Pending upload |
-| Demo video | Screen recording of the project | Pending |
+| GitHub repository | https://github.com/AniruddhaGupta03/HCL_PROJECT | Done |
+| Demo video | `Demo_Video.mp4` | Done |
