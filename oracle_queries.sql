@@ -54,3 +54,5 @@ SELECT product_id, units_sold, units_returned, return_rate_pct
 FROM v_return_rate_product
 WHERE product_id IN (1, 6, 8, 11, 16)
 ORDER BY product_id;
+
+SELECT * FROM v_reasons_by_product ORDER BY product_name, units_returned DESC;
