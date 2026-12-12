@@ -1,5 +1,9 @@
 # Product Returns and Refund Analysis
 
+**Domain:** Retail and e-commerce
+
+**Scope:** Python data merge, Oracle SQL return-rate queries by product and reason, and Power BI return KPIs, using the orders and returns tables.
+
 ## Problem Statement
 An online retailer sells 20 products in 4 categories. Management cannot see which products and categories are returned most, why customers return them, or how reliable the return records are. This project merges the orders and returns tables, cleans them, and reports return KPIs through Python, Oracle SQL and Power BI.
 
@@ -43,9 +47,41 @@ erDiagram
 ```
 
 ## Data Source
-`generate_data.py` creates a reproducible dataset (seed 42): 20 products, 6,000 order lines, 674 return rows. It deliberately includes orphan returns, partial returns and repeated returns. To use a real dataset, replace the three CSV files in `data/` keeping the same column names.
+`generate_data.py` creates a reproducible dataset (synthetic, seed 2026): 20 products, 8,000 order lines, 929 return rows, dated from January 2026 onwards. It deliberately includes orphan returns, partial returns and repeated returns. To use a real dataset, replace the three CSV files in `data/` keeping the same column names.
+
+## Project Files
+| File | Purpose |
+|---|---|
+| `generate_data.py` | Creates the three CSV files in `data/` |
+| `clean_merge.py` | Cleans, merges and calculates KPIs, writes `output/` |
+| `oracle_setup.sql` | Creates the Oracle tables |
+| `oracle_queries.sql` | Creates KPI views and runs checks |
+| `PowerBI_Guide.md` | Dashboard build steps |
+| `requirements.txt` | Python dependencies |
+
+## Exception Handling
+| Exception | How it is handled |
+|---|---|
+| Return without matching order | Saved to `orphan_returns.csv` and the `orphan_returns` table, excluded from rates |
+| Partial return | Only the returned quantity is counted |
+| Repeated return | Rows for one order line are added up, never above the ordered quantity |
+
+## SQL Views
+| View | Shows |
+|---|---|
+| `v_return_rate_product` | Return rate per product |
+| `v_return_rate_category` | Return rate per category |
+| `v_return_reasons` | Reasons ranked by units returned |
+| `v_reasons_by_product` | Units returned per product and reason |
+| `v_monthly_returns` | Units returned per month |
+| `v_orphan_returns` | Returns with no matching order |
 
 ## How to Run
+First clone the repository:
+```bash
+git clone https://github.com/AniruddhaGupta03/HCL_PROJECT.git
+cd HCL_PROJECT
+```
 1. `pip install -r requirements.txt`
 2. `python generate_data.py`
 3. `python clean_merge.py` (writes everything in `output/`)
@@ -63,37 +99,68 @@ erDiagram
 | Case | Handling | Result |
 |---|---|---|
 | Return without matching order | Moved to orphan table | 40 rows reported |
-| Partial returns | Kept with actual quantity | 36 rows |
-| Repeated returns | Summed and capped at ordered quantity | 33 order lines, 31 rows capped |
+| Partial returns | Kept with actual quantity | 61 rows |
+| Repeated returns | Capped at ordered quantity | 45 order lines, 42 excess rows removed |
+| Return dated before order | Rejected | 0 found |
+| Duplicate rows and nulls | Removed | 0 found |
 | Manual check of 5 products | Pure-Python loop vs pandas | 5 of 5 PASS (`manual_verification.csv`) |
 
+## Manual Verification (5 Products)
+| Product ID | Units Sold | Units Returned | Manual Rate % | Pandas Rate % | Result |
+|---|---|---|---|---|---|
+| 1 | 567 | 45 | 7.94 | 7.94 | PASS |
+| 6 | 586 | 70 | 11.95 | 11.95 | PASS |
+| 8 | 535 | 110 | 20.56 | 20.56 | PASS |
+| 11 | 560 | 51 | 9.11 | 9.11 | PASS |
+| 16 | 590 | 51 | 8.64 | 8.64 | PASS |
+
 ## Results
-- Overall return rate: 9.47%
-- Return rate by category: Clothing 14.94%, Electronics 9.70%, Beauty 6.77%, Home 6.47%
-- Highest product return rates: Sneakers 19.62%, Jeans 18.13%, Jacket 15.94%
-- Top 5 reasons: Defective Product (154), Not As Described (143), Wrong Size (136), Changed Mind (135), Wrong Item (83)
+- Return rows: 929 loaded, 847 kept after cleaning
+- Units returned: 1,148 of 11,486 sold
+- Overall return rate: 9.99%
+- Total refund value: 2,563,302
+- Highest product return rates: Jeans 21.53%, Sneakers 20.56%, Smartwatch 18.85%
+
+| Category | Units Sold | Units Returned | Return Rate % |
+|---|---|---|---|
+| Clothing | 2,881 | 435 | 15.10 |
+| Electronics | 2,752 | 288 | 10.47 |
+| Home | 2,900 | 218 | 7.52 |
+| Beauty | 2,953 | 207 | 7.01 |
+
+| Rank | Return Reason | Units Returned |
+|---|---|---|
+| 1 | Defective Product | 234 |
+| 2 | Wrong Size | 233 |
+| 3 | Not As Described | 188 |
+| 4 | Changed Mind | 182 |
+| 5 | Damaged In Transit | 133 |
 
 ## Insights
-1. Clothing is returned more than twice as often as Home; Sneakers and Jeans alone account for the highest rates, and Wrong Size is the main cause in this category, so a size guide would help most.
-2. Electronics returns are driven by defects, which points to supplier quality checks for Smartwatch and Wireless Earbuds.
-3. 40 return rows (6% of all return rows) cannot be matched to an order, so the returns system needs order_id validation.
+1. Clothing has the highest return rate, about twice that of Home or Beauty. Wrong Size is its main cause (233 of 435 units), so a better size guide is the first thing to try.
+2. Defective Product is the main reason in Electronics (156 of 288 units), which points to supplier quality checks.
+3. Damaged In Transit is the main reason in Home (103 of 218 units), so packaging is worth reviewing.
+4. 40 return rows (4.3% of all return rows) cannot be matched to an order, so the returns system needs order_id validation.
 
-## Acceptance Criteria Check
-| Criteria | Status |
-|---|---|
-| Return rate per product and category correct | Done in Python and Oracle views, manually verified for 5 products |
-| Top 5 return reasons shown | `top_5_reasons.csv`, `v_return_reasons`, Power BI page 1 |
-| Orphan return rows reported | `orphan_returns.csv`, `v_orphan_returns`, Power BI page 3 |
+The data is synthetic, so these insights demonstrate the analysis and do not describe a real retailer.
 
-## Deliverables Checklist
-| Deliverable | File |
+## Acceptance Criteria
+| Criteria | Where to check |
 |---|---|
-| Problem statement and KPI definitions | this README |
-| ER diagram | this README |
-| Python cleaning script | `clean_merge.py`, `generate_data.py` |
-| Oracle SQL scripts | `oracle_setup.sql`, `output/insert_data.sql`, `oracle_queries.sql` |
-| Power BI dashboard | Build with `PowerBI_Guide.md`, save as `.pbix` |
-| Data-quality report | `output/data_quality_report.txt` |
-| Insights summary | this README |
-| GitHub repository | Upload this folder |
-| Demo video | Record your screen while running steps 3 to 5 |
+| Return rate per product and category correct | `return_rate_by_product.csv`, `return_rate_by_category.csv`, Oracle views |
+| Top 5 return reasons shown | `top_5_reasons.csv`, `v_return_reasons` |
+| Orphan return rows reported | `orphan_returns.csv`, `v_orphan_returns` (40 rows) |
+
+## Deliverables
+| Deliverable | File | Status |
+|---|---|---|
+| Problem statement and KPI definitions | this README | Done |
+| ER diagram | this README | Done |
+| Python cleaning script | `generate_data.py`, `clean_merge.py` | Done |
+| Oracle SQL scripts (DDL, load, queries, views) | `oracle_setup.sql`, `output/insert_data.sql`, `oracle_queries.sql` | Done |
+| Power BI dashboard with slicers and drill-down | `Returns_Dashboard.pbix` (steps in `PowerBI_Guide.md`) | Pending |
+| Data-quality report | `output/data_quality_report.txt` | Done |
+| Insights summary | this README | Done |
+| README | `README.md` | Done |
+| GitHub repository | https://github.com/AniruddhaGupta03/HCL_PROJECT | Pending upload |
+| Demo video | Screen recording of the project | Pending |
